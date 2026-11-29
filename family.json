@@ -103,12 +103,6 @@
       "installer": true
     },
     {
-      "repo": "turlamai/relaypilot",
-      "url": "https://relaypilot.jrtx.site",
-      "kind": "framework",
-      "installer": false
-    },
-    {
       "repo": "turlamai/gptp-studio",
       "url": "https://gptp-studio.jrtx.site",
       "kind": "framework",
