@@ -34,7 +34,7 @@ canonical skeleton, `docs/SITE-MIGRATION-PLAYBOOK.md` is this file).
      hrefs at `/releases` (list page; `releases/latest` 404s without a stable
      release), and render the `kit-dl-note` WITHOUT the `kit-hidden` class.
    - linux-only products (e.g. syncpilot): only the `linux` pattern + menu row.
-   - library/framework pages without binaries (rivet, glaze, permit, relaypilot,
+   - library/framework pages without binaries (rivet, glaze, permit,
      autarx): NO `kit-download` config, no `.kit-dl` split button; use a
      `raco pkg install <pkg>` `<pre>` block as the primary CTA instead.
 
