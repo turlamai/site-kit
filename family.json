@@ -49,12 +49,6 @@
       "installer": true
     },
     {
-      "repo": "turlamai/keyward",
-      "url": "https://keyward.jrtx.site",
-      "kind": "product",
-      "installer": true
-    },
-    {
       "repo": "turlamai/threadly",
       "url": "https://threadly.jrtx.site",
       "kind": "product",
