@@ -53,7 +53,7 @@
                 <span data-i18n="nav.brand">Example</span>
             </a>
             <nav class="kit-nav-links">
-                <a href="#features" data-i18n="nav.features">特性</a>
+                <a href="#features" data-i18n="nav.features">使用场景</a>
                 <a href="#platforms" data-i18n="nav.platforms">平台</a>
                 <a href="#start" data-i18n="nav.start">开始使用</a>
                 <a href="https://github.com/turlamai/example" data-i18n="nav.github">GitHub</a>
@@ -88,8 +88,8 @@
         <section class="kit-hero">
             <div class="kit-container">
                 <span class="kit-eyebrow" data-i18n="hero.eyebrow">一句话定位 · macOS · Windows · Linux</span>
-                <h1><span data-i18n="hero.h1">产品的价值主张,一句话说透。</span></h1>
-                <p class="kit-lead" data-i18n="hero.lead">两到三句展开:它解决什么问题、为什么值得立刻试。本地优先、隐私与免费要点放在这里。</p>
+                <h1><span data-i18n="hero.h1">用一句话说清用户能获得什么。</span></h1>
+                <p class="kit-lead" data-i18n="hero.lead">一句话说明适用人群、具体问题和结果。仅保留决定是否尝试所需的信息。</p>
                 <div class="kit-btn-row">
                     <div class="kit-dl">
                         <a class="kit-btn kit-btn--primary" data-kit-dl-primary
@@ -107,33 +107,38 @@
                             <li class="kit-dl-note kit-hidden" data-kit-dl-note data-i18n="dl.note">移动端与未知平台请前往 Releases 页面选取对应安装包。</li>
                         </ul>
                     </div>
-                    <a class="kit-btn kit-btn--secondary" href="#features" data-i18n="hero.cta-secondary">了解更多</a>
+                    <a class="kit-btn kit-btn--secondary" href="#features" data-i18n="hero.cta-secondary">看看如何使用</a>
                 </div>
                 <p class="kit-hero-meta"><span class="kit-badge" data-i18n="hero.badge">开发预览 · 免费核心</span></p>
             </div>
         </section>
 
-        <!-- Features -->
+        <!-- Product evidence belongs immediately after the hero.
+             Use .kit-story and .kit-showcase with the owning product's real
+             asset or a conspicuously labeled conceptual workflow. Never ship
+             placeholder images. See docs/LANDING-PAGES.md for markup. -->
+
+        <!-- Use cases: task -> action -> observable outcome -->
         <section class="kit-section" id="features">
             <div class="kit-container">
-                <span class="kit-kicker" data-i18n="features.kicker">为什么是 Example</span>
-                <h2 class="kit-h2" data-i18n="features.title">章节标题:产品最想让人记住的一句。</h2>
-                <p class="kit-lead" data-i18n="features.lead">章节导语,一两句收住,细节交给卡片。</p>
+                <span class="kit-kicker" data-i18n="features.kicker">实际使用</span>
+                <h2 class="kit-h2" data-i18n="features.title">从真实任务出发。</h2>
+                <p class="kit-lead" data-i18n="features.lead">展示使用前的问题、关键操作和可以看到的结果。</p>
                 <div class="kit-grid kit-grid--3" style="margin-top: 44px;">
                     <div class="kit-card">
                         <span class="kit-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h14M3 10h14M3 15h9" /></svg></span>
-                        <h3 data-i18n="features.f1.title">特性一</h3>
-                        <p data-i18n="features.f1.body">两句话讲清这个特性带来的具体好处。</p>
+                        <h3 data-i18n="features.f1.title">场景一：开始</h3>
+                        <p data-i18n="features.f1.body">说明用户带着什么输入开始。</p>
                     </div>
                     <div class="kit-card">
                         <span class="kit-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="3" /><path d="M7 12l2.5-2.5L7 7M11 13h3" /></svg></span>
-                        <h3 data-i18n="features.f2.title">特性二</h3>
-                        <p data-i18n="features.f2.body">两句话讲清这个特性带来的具体好处。</p>
+                        <h3 data-i18n="features.f2.title">场景二：完成任务</h3>
+                        <p data-i18n="features.f2.body">展示用户执行的动作和真实结果。</p>
                     </div>
                     <div class="kit-card">
                         <span class="kit-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3l7 3.5v4c0 4-3 6.2-7 7-4-.8-7-3-7-7v-4L10 3z" /></svg></span>
-                        <h3 data-i18n="features.f3.title">特性三</h3>
-                        <p data-i18n="features.f3.body">两句话讲清这个特性带来的具体好处。</p>
+                        <h3 data-i18n="features.f3.title">场景三：掌控结果</h3>
+                        <p data-i18n="features.f3.body">说明真实的限制、数据归属或恢复方式。</p>
                     </div>
                 </div>
             </div>
@@ -189,7 +194,7 @@
                 <div>
                     <h4 data-i18n="footer.product">产品</h4>
                     <ul>
-                        <li><a href="#features" data-i18n="nav.features">特性</a></li>
+                        <li><a href="#features" data-i18n="nav.features">使用场景</a></li>
                         <li><a href="#platforms" data-i18n="nav.platforms">平台</a></li>
                         <li><a href="https://github.com/turlamai/example/releases" data-i18n="footer.releases">版本发布</a></li>
                     </ul>
@@ -219,62 +224,98 @@
 
     <!-- Dictionaries: zh canonical, en complete. Keys used by family.js:
          nav.*, hero.*, dl.{mac,win,linux,generic,note}, features.*, platforms.*, start.*, footer.* -->
-    <script type="application/json" id="kit-i18n">
-    {
-        "zh": {
-            "nav.brand": "Example",
-            "nav.features": "特性", "nav.platforms": "平台", "nav.start": "开始使用", "nav.github": "GitHub",
-            "hero.eyebrow": "一句话定位 · macOS · Windows · Linux",
-            "hero.h1": "产品的价值主张,一句话说透。",
-            "hero.lead": "两到三句展开:它解决什么问题、为什么值得立刻试。本地优先、隐私与免费要点放在这里。",
-            "hero.cta-secondary": "了解更多",
-            "hero.badge": "开发预览 · 免费核心",
-            "dl.mac": "macOS 版", "dl.win": "Windows 版", "dl.linux": "Linux 版",
-            "dl.generic": "获取 Example", "dl.note": "移动端与未知平台请前往 Releases 页面选取对应安装包。",
-            "features.kicker": "为什么是 Example",
-            "features.title": "章节标题:产品最想让人记住的一句。",
-            "features.lead": "章节导语,一两句收住,细节交给卡片。",
-            "features.f1.title": "特性一", "features.f1.body": "两句话讲清这个特性带来的具体好处。",
-            "features.f2.title": "特性二", "features.f2.body": "两句话讲清这个特性带来的具体好处。",
-            "features.f3.title": "特性三", "features.f3.body": "两句话讲清这个特性带来的具体好处。",
-            "platforms.kicker": "跨平台", "platforms.title": "平台策略一句话。", "platforms.lead": "说明各平台形态与一致性承诺。",
-            "start.kicker": "开始使用", "start.title": "三步上手。",
-            "start.s1.title": "下载安装", "start.s1.body": "从上方按钮获取对应平台的安装包。",
-            "start.s2.title": "首次配置", "start.s2.body": "打开应用,完成一次性设置。",
-            "start.s3.title": "日常使用", "start.s3.body": "一句话说明核心日常动作。",
-            "footer.tagline": "一句话产品定位。",
-            "footer.product": "产品", "footer.family": "家族", "footer.legal": "条款",
-            "footer.releases": "版本发布", "footer.portal": "全部产品", "footer.license": "许可协议",
-            "footer.copyright": "© 2026 turlamai · 本地优先,隐私默认。"
-        },
-        "en": {
-            "nav.brand": "Example",
-            "nav.features": "Features", "nav.platforms": "Platforms", "nav.start": "Get started", "nav.github": "GitHub",
-            "hero.eyebrow": "One-line positioning · macOS · Windows · Linux",
-            "hero.h1": "The value proposition, in one sentence.",
-            "hero.lead": "Two or three sentences: what problem it solves and why it is worth trying now. Local-first, privacy and free-tier points belong here.",
-            "hero.cta-secondary": "Learn more",
-            "hero.badge": "Development preview · Free core",
-            "dl.mac": "For macOS", "dl.win": "For Windows", "dl.linux": "For Linux",
-            "dl.generic": "Get Example", "dl.note": "On mobile or unknown platforms, pick the right package from the Releases page.",
-            "features.kicker": "Why Example",
-            "features.title": "The one sentence the product should be remembered by.",
-            "features.lead": "One or two sentences, then let the cards speak.",
-            "features.f1.title": "Feature one", "features.f1.body": "Two sentences on the concrete benefit.",
-            "features.f2.title": "Feature two", "features.f2.body": "Two sentences on the concrete benefit.",
-            "features.f3.title": "Feature three", "features.f3.body": "Two sentences on the concrete benefit.",
-            "platforms.kicker": "Cross-platform", "platforms.title": "Platform strategy in one line.", "platforms.lead": "Shapes per platform and the consistency promise.",
-            "start.kicker": "Get started", "start.title": "Up and running in three steps.",
-            "start.s1.title": "Download", "start.s1.body": "Get the package for your platform from the button above.",
-            "start.s2.title": "First run", "start.s2.body": "Open the app and finish one-time setup.",
-            "start.s3.title": "Daily use", "start.s3.body": "One sentence on the core daily action.",
-            "footer.tagline": "One-line product positioning.",
-            "footer.product": "Product", "footer.family": "Family", "footer.legal": "Legal",
-            "footer.releases": "Releases", "footer.portal": "All products", "footer.license": "License",
-            "footer.copyright": "© 2026 turlamai · Local-first, private by default."
-        }
-    }
-    </script>
+    <script type="application/json" id="kit-i18n">{
+  "zh": {
+    "nav.brand": "Example",
+    "nav.features": "使用场景",
+    "nav.platforms": "平台",
+    "nav.start": "开始使用",
+    "nav.github": "GitHub",
+    "hero.eyebrow": "一句话定位 · macOS · Windows · Linux",
+    "hero.h1": "用一句话说清用户能获得什么。",
+    "hero.lead": "一句话说明适用人群、具体问题和结果。仅保留决定是否尝试所需的信息。",
+    "hero.cta-secondary": "看看如何使用",
+    "hero.badge": "开发预览 · 免费核心",
+    "dl.mac": "macOS 版",
+    "dl.win": "Windows 版",
+    "dl.linux": "Linux 版",
+    "dl.generic": "获取 Example",
+    "dl.note": "移动端与未知平台请前往 Releases 页面选取对应安装包。",
+    "features.kicker": "实际使用",
+    "features.title": "从真实任务出发。",
+    "features.lead": "展示使用前的问题、关键操作和可以看到的结果。",
+    "features.f1.title": "场景一：开始",
+    "features.f1.body": "说明用户带着什么输入开始。",
+    "features.f2.title": "场景二：完成任务",
+    "features.f2.body": "展示用户执行的动作和真实结果。",
+    "features.f3.title": "场景三：掌控结果",
+    "features.f3.body": "说明真实的限制、数据归属或恢复方式。",
+    "platforms.kicker": "跨平台",
+    "platforms.title": "平台策略一句话。",
+    "platforms.lead": "说明各平台形态与一致性承诺。",
+    "start.kicker": "开始使用",
+    "start.title": "三步上手。",
+    "start.s1.title": "下载安装",
+    "start.s1.body": "从上方按钮获取对应平台的安装包。",
+    "start.s2.title": "首次配置",
+    "start.s2.body": "打开应用,完成一次性设置。",
+    "start.s3.title": "日常使用",
+    "start.s3.body": "一句话说明核心日常动作。",
+    "footer.tagline": "一句话产品定位。",
+    "footer.product": "产品",
+    "footer.family": "家族",
+    "footer.legal": "条款",
+    "footer.releases": "版本发布",
+    "footer.portal": "全部产品",
+    "footer.license": "许可协议",
+    "footer.copyright": "© 2026 turlamai · 本地优先,隐私默认。"
+  },
+  "en": {
+    "nav.brand": "Example",
+    "nav.features": "Use cases",
+    "nav.platforms": "Platforms",
+    "nav.start": "Get started",
+    "nav.github": "GitHub",
+    "hero.eyebrow": "One-line positioning · macOS · Windows · Linux",
+    "hero.h1": "Say what the user can accomplish in one sentence.",
+    "hero.lead": "One sentence about the audience, the problem and the result. Keep only what helps visitors decide whether to try it.",
+    "hero.cta-secondary": "See how it works",
+    "hero.badge": "Development preview · Free core",
+    "dl.mac": "For macOS",
+    "dl.win": "For Windows",
+    "dl.linux": "For Linux",
+    "dl.generic": "Get Example",
+    "dl.note": "On mobile or unknown platforms, pick the right package from the Releases page.",
+    "features.kicker": "In practice",
+    "features.title": "Start with a real task.",
+    "features.lead": "Show the problem before using the product, the key action, and the observable result.",
+    "features.f1.title": "Scenario one: get started",
+    "features.f1.body": "Explain what input the user starts with.",
+    "features.f2.title": "Scenario two: complete the task",
+    "features.f2.body": "Show the action the user takes and the actual result.",
+    "features.f3.title": "Scenario three: stay in control",
+    "features.f3.body": "Explain actual limits, data ownership or recovery.",
+    "platforms.kicker": "Cross-platform",
+    "platforms.title": "Platform strategy in one line.",
+    "platforms.lead": "Shapes per platform and the consistency promise.",
+    "start.kicker": "Get started",
+    "start.title": "Up and running in three steps.",
+    "start.s1.title": "Download",
+    "start.s1.body": "Get the package for your platform from the button above.",
+    "start.s2.title": "First run",
+    "start.s2.body": "Open the app and finish one-time setup.",
+    "start.s3.title": "Daily use",
+    "start.s3.body": "One sentence on the core daily action.",
+    "footer.tagline": "One-line product positioning.",
+    "footer.product": "Product",
+    "footer.family": "Family",
+    "footer.legal": "Legal",
+    "footer.releases": "Releases",
+    "footer.portal": "All products",
+    "footer.license": "License",
+    "footer.copyright": "© 2026 turlamai · Local-first, private by default."
+  }
+}</script>
 
     <!-- Download config: only for pages that ship installers. -->
     <script type="application/json" id="kit-download">
