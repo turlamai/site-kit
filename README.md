@@ -1,6 +1,6 @@
 # site-kit
 
-The single source of truth for every `jrtx.site` family product site: one design system, one i18n engine, one download resolver — so the family reads as one commercial product instead of twenty hand-rolled pages.
+The single source of truth for every `jrtx.site` family product site: one design system, one i18n engine, one download resolver — so independently branded products share a reliable foundation instead of twenty hand-rolled pages.
 
 [中文说明](README.zh-CN.md)
 
@@ -50,3 +50,7 @@ Then rework the site's `index.html` onto the template skeleton (nav / hero / fea
 ## License
 
 [MIT](LICENSE)
+
+## Landing-page patterns
+
+See [Product landing pages / 产品主页](docs/LANDING-PAGES.md) for audience-specific page structure and the opt-in story, showcase and facts components. Product-specific claims and assets stay downstream.
