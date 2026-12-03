@@ -109,6 +109,12 @@
       "installer": false
     },
     {
+      "repo": "turlamai/fileboundary",
+      "url": "https://fileboundary.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
       "repo": "turlamai/yinwang-archive",
       "url": "https://yinwang.jrtx.site",
       "kind": "content",
