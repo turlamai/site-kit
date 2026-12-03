@@ -131,12 +131,6 @@
       "url": "https://jrtx.site/products/binlet/",
       "kind": "product",
       "installer": false
-    },
-    {
-      "repo": "turlamai/layerly",
-      "url": "https://jrtx.site/products/layerly/",
-      "kind": "product",
-      "installer": false
     }
   ]
 }
