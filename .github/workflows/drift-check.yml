@@ -38,8 +38,13 @@ jobs:
           drift = []
           blocked = []
           for s in sites:
+              # Sites flagged "kit": false serve their own assets (portal
+              # subpages, hand-built content sites) — no kit contract.
+              if s.get("kit") is False:
+                  continue
+              base = s["url"].rstrip("/")
               for name in ("family.css", "family.js"):
-                  url = s["url"] + "/" + name
+                  url = base + "/" + name
                   try:
                       request = urllib.request.Request(url, headers={
                           # Cloudflare in front of jrtx.site 403s the default

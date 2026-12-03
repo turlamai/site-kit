@@ -70,7 +70,8 @@
       "repo": "turlamai/pitboard",
       "url": "https://pitboard.jrtx.site",
       "kind": "product",
-      "installer": false
+      "installer": false,
+      "kit": false
     },
     {
       "repo": "turlamai/rivet",
@@ -118,19 +119,22 @@
       "repo": "turlamai/yinwang-archive",
       "url": "https://yinwang.jrtx.site",
       "kind": "content",
-      "installer": false
+      "installer": false,
+      "kit": false
     },
     {
       "repo": "turlamai/racket-programming",
       "url": "https://racket.jrtx.site",
       "kind": "content",
-      "installer": false
+      "installer": false,
+      "kit": false
     },
     {
       "repo": "turlamai/imagebench",
       "url": "https://jrtx.site/products/binlet/",
       "kind": "product",
-      "installer": false
+      "installer": false,
+      "kit": false
     }
   ]
 }
