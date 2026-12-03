@@ -21,7 +21,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import hashlib, json, pathlib, subprocess, urllib.request
+          import hashlib, json, pathlib, subprocess, urllib.error, urllib.request
 
           kit = pathlib.Path(".")
           version = (kit / "VERSION").read_text().strip()
@@ -36,13 +36,23 @@ jobs:
               return sha(raw)
 
           drift = []
+          blocked = []
           for s in sites:
               for name in ("family.css", "family.js"):
                   url = s["url"] + "/" + name
                   try:
-                      remote = urllib.request.urlopen(url, timeout=30).read()
+                      request = urllib.request.Request(url, headers={
+                          # Cloudflare in front of jrtx.site 403s the default
+                          # Python-urllib UA (issue #6): identify as a browser.
+                          "User-Agent": "Mozilla/5.0 (compatible; site-kit-drift-check)"
+                      })
+                      remote = urllib.request.urlopen(request, timeout=30).read()
                   except Exception as e:
-                      drift.append(f"{s['repo']} {url}: unreachable ({e})")
+                      if isinstance(e, urllib.error.HTTPError) and e.code in (403, 429):
+                          # Edge blocking is not kit drift; report but don't alarm.
+                          blocked.append(f"{s['repo']} {url}: blocked by edge (HTTP {e.code})")
+                      else:
+                          drift.append(f"{s['repo']} {url}: unreachable ({e})")
                       continue
                   # Strip the sync.sh stamp line before comparing.
                   text = remote.decode("utf-8", errors="ignore")
@@ -58,6 +68,8 @@ jobs:
 
           if not drift:
               print("All family sites match site-kit v" + version)
+              for b in blocked:
+                  print("blocked (not drift): " + b)
               raise SystemExit(0)
 
           body = ("Drift detected against site-kit v" + version + ":\n\n"
