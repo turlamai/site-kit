@@ -69,5 +69,42 @@ class AssetContractTests(unittest.TestCase):
         self.assertIn("site-kit.version: missing or stale", result.stdout)
 
 
+    def write_subpage(self, dictionary):
+        path = self.site / "articles"
+        path.mkdir()
+        (path / "index.html").write_text(
+            '<html lang="en"><script src="../family.js" defer></script>'
+            '<h1 data-i18n="article.title">Article</h1>'
+            '<script type="application/json" id="kit-i18n">'
+            + dictionary + '</script></html>', encoding="utf-8"
+        )
+
+    def test_independent_subpage_dictionary_passes(self):
+        self.write_subpage('{"zh":{"article.title":"文章"},"en":{"article.title":"Article"}}')
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_subpage_missing_key_fails_with_path(self):
+        self.write_subpage('{"zh":{"article.title":"文章"},"en":{}}')
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("articles/index.html: i18n[en] missing or invalid key: article.title", result.stdout)
+
+    def test_subpage_cannot_inherit_index_dictionary(self):
+        (self.site / "other.html").write_text(
+            '<script src="family.js"></script><h1 data-i18n="title">Example</h1>',
+            encoding="utf-8"
+        )
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("other.html: missing", result.stdout)
+
+    def test_subpage_without_translation_keys_is_inert(self):
+        (self.site / "other.html").write_text(
+            '<script src="family.js"></script><h1>Example</h1>', encoding="utf-8"
+        )
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 if __name__ == "__main__":
     unittest.main()

@@ -59,6 +59,16 @@ try {
           await page.screenshot({ path: resolve(output, id + ".png"), animations: "disabled" });
           result.overflow = await page.evaluate(() =>
             Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth);
+          if (result.overflow > 2) {
+            result.overflowElements = await page.evaluate(() =>
+              [...document.querySelectorAll("body *")].filter(el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && (r.right > innerWidth + 2 || r.left < -2);
+              }).slice(0, 20).map(el => ({
+                tag: el.tagName, id: el.id, cls: String(el.className).slice(0, 120),
+                right: Math.round(el.getBoundingClientRect().right)
+              })));
+          }
           assert.ok(result.overflow <= 2, "horizontal overflow: " + result.overflow);
           assert.equal(await page.locator("h1").count(), 1, "expected one H1");
           assert.equal(await page.locator("main").count(), 1, "expected one main");
