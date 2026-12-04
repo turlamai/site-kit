@@ -1,0 +1,102 @@
+// Local, read-only browser smoke test; no product or checkout actions.
+import { chromium } from "playwright";
+import { createServer } from "node:http";
+import { readFile, stat, mkdir, writeFile } from "node:fs/promises";
+import { resolve, extname, sep } from "node:path";
+import assert from "node:assert/strict";
+
+const [siteArg, outArg = "browser-evidence"] = process.argv.slice(2);
+if (!siteArg) throw new Error("Usage: node scripts/browser-smoke.mjs SITE_DIR OUTPUT_DIR");
+const root = resolve(siteArg), output = resolve(outArg);
+await mkdir(output, { recursive: true });
+const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css",
+  ".js": "application/javascript", ".json": "application/json", ".svg": "image/svg+xml",
+  ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon" };
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, "http://localhost");
+    let file = resolve(root, "." + decodeURIComponent(url.pathname));
+    if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403).end(); return; }
+    if ((await stat(file)).isDirectory()) file = resolve(file, "index.html");
+    const data = await readFile(file);
+    res.writeHead(200, { "Content-Type": mime[extname(file)] ?? "application/octet-stream" });
+    res.end(data);
+  } catch { res.writeHead(404).end("Not found"); }
+});
+await new Promise((resolve, reject) => {
+  server.once("error", reject);
+  server.listen(0, "127.0.0.1", resolve);
+});
+const base = "http://127.0.0.1:" + server.address().port;
+const reports = [];
+let browser;
+try {
+  browser = await chromium.launch();
+  for (const width of [320, 375, 768, 1440]) {
+    for (const locale of ["zh-CN", "en-US"]) {
+      for (const scheme of ["light", "dark"]) {
+        const id = [width, locale, scheme].join("-");
+        const result = { id, errors: [], missingLocalAssets: [], overflow: null };
+        const ctx = await browser.newContext({
+          viewport: { width, height: width >= 768 ? 900 : 800 },
+          locale, colorScheme: scheme, reducedMotion: "reduce",
+        });
+        try {
+          await ctx.route("**/*", route => {
+            const url = route.request().url();
+            return url.startsWith(base + "/") || url.startsWith("data:") || url.startsWith("blob:")
+              ? route.continue() : route.abort("blockedbyclient");
+          });
+          const page = await ctx.newPage();
+          page.on("pageerror", err => result.errors.push(String(err)));
+          page.on("response", response => {
+            if (response.url().startsWith(base + "/") && response.status() >= 400 &&
+                !response.url().endsWith("/favicon.ico")) result.missingLocalAssets.push(response.url());
+          });
+          await page.goto(base + "/", { waitUntil: "load", timeout: 15000 });
+          await page.evaluate(() => document.fonts.ready);
+          await page.screenshot({ path: resolve(output, id + ".png"), animations: "disabled" });
+          result.overflow = await page.evaluate(() =>
+            Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth);
+          assert.ok(result.overflow <= 2, "horizontal overflow: " + result.overflow);
+          assert.equal(await page.locator("h1").count(), 1, "expected one H1");
+          assert.equal(await page.locator("main").count(), 1, "expected one main");
+          assert.equal(await page.locator("html").getAttribute("lang"), locale.startsWith("zh") ? "zh-CN" : "en");
+          assert.equal(await page.locator("html").getAttribute("data-theme"), scheme);
+          // Use real controls, not injected state. Avoid any product/checkout CTA.
+          const theme = page.locator(".kit-theme-toggle").first();
+          assert.ok(await theme.isVisible(), "theme toggle missing or hidden");
+          await theme.click({ timeout: 3000 });
+          const nextTheme = scheme === "light" ? "dark" : "light";
+          assert.equal(await page.locator("html").getAttribute("data-theme"), nextTheme);
+          const nextLang = locale.startsWith("zh") ? "en" : "zh";
+          const menu = page.locator(".kit-lang-btn").first();
+          assert.ok(await menu.isVisible(), "language menu missing or hidden");
+          await menu.click({ timeout: 3000 });
+          await page.locator('.kit-lang [data-kit-lang="' + nextLang + '"]').first().click({ timeout: 3000 });
+          const expectedLang = nextLang === "zh" ? "zh-CN" : "en";
+          assert.equal(await page.locator("html").getAttribute("lang"), expectedLang);
+          await page.reload({ waitUntil: "load", timeout: 15000 });
+          assert.equal(await page.locator("html").getAttribute("data-theme"), nextTheme);
+          assert.equal(await page.locator("html").getAttribute("lang"), expectedLang);
+          assert.deepEqual(result.missingLocalAssets, [], "missing local resources");
+          assert.deepEqual(result.errors, [], "uncaught JavaScript errors");
+          result.ok = true;
+        } catch (error) {
+          result.ok = false;
+          result.failure = String(error);
+        } finally {
+          reports.push(result);
+          console.log(JSON.stringify(result));
+          await ctx.close();
+        }
+      }
+    }
+  }
+} finally {
+  if (browser) await browser.close();
+  await new Promise(resolve => server.close(resolve));
+  await writeFile(resolve(output, "report.json"), JSON.stringify(reports, null, 2) + "\n");
+}
+if (reports.length !== 16 || reports.some(r => !r.ok)) process.exitCode = 1;

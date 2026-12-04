@@ -1,0 +1,34 @@
+{
+  "sites": [
+    {
+      "repo": "turlamai/turlamai.github.io",
+      "ref": "c52c29ec78e8f124ebcd3887dc27ff3278bd5918",
+      "dir": "."
+    },
+    {
+      "repo": "turlamai/autarx",
+      "ref": "2efe6e85de74ccf4c4238001fa5d12eb1605be6b",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/movebit",
+      "ref": "7331d1fb1ce1305d62ef2421c1849ab10fc7c7ea",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/glaze",
+      "ref": "85cefd955604a1f28d8cc9504596aa02a8c01d5a",
+      "dir": "docs"
+    },
+    {
+      "repo": "turlamai/publy",
+      "ref": "5a2550d0c3978bcf2efe4c9bc1ddda19ce44dff9",
+      "dir": "docs"
+    },
+    {
+      "repo": "turlamai/threadly",
+      "ref": "2cfc5bb33daff8087ba73a238f760c5524033a66",
+      "dir": "site"
+    }
+  ]
+}
