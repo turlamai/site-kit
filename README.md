@@ -45,7 +45,7 @@ Then rework the site's `index.html` onto the template skeleton (nav / hero / fea
 
 ## Versioning
 
-`VERSION` tracks the kit. `sync.sh` stamps synced files; `check-site.py` fails on stale stamps; `drift-check.yml` opens an issue when a deployed site diverges.
+`VERSION` tracks the kit. `sync.sh` stamps synced files; `check-site.py` checks exact stamped CSS/JS, version marker and every distributed font byte-for-byte; `drift-check.yml` opens an issue when a deployed site diverges.
 
 ## License
 

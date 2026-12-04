@@ -54,21 +54,30 @@ def main():
     if "dataset.theme" not in html and "localStorage.getItem" not in html:
         warn("index.html: no theme pre-paint script found (flash risk)")
 
-    # 2. kit assets present, linked, version current
+    # 2. Verify the exact distribution, not just a claimed version stamp.
+    stamp = (
+        f"/* site-kit v{KIT_VERSION} — generated from github.com/turlamai/site-kit; "
+        "do not edit per-site. */\n"
+    ).encode("utf-8")
     for asset in ("family.css", "family.js"):
         p = site / asset
         if not p.is_file():
             fail(f"{asset} missing from site dir")
             continue
-        head = p.read_text(encoding="utf-8", errors="ignore")[:220]
-        if f"site-kit v{KIT_VERSION}" not in head:
-            fail(f"{asset}: stale or unstamped (expected site-kit v{KIT_VERSION}); re-run sync.sh")
+        expected = stamp + (KIT_ROOT / "dist" / asset).read_bytes()
+        if p.read_bytes() != expected:
+            fail(f"{asset}: differs from site-kit v{KIT_VERSION}; re-run sync.sh")
         if asset not in html:
             fail(f"index.html does not reference {asset}")
-    fonts = site / "fonts"
-    for font in ("newsreader-latin-var.woff2", "inter-latin-var.woff2"):
-        if not (fonts / font).is_file():
-            fail(f"fonts/{font} missing (family sites self-host fonts)")
+    marker = site / "site-kit.version"
+    if not marker.is_file() or marker.read_bytes() != (KIT_VERSION + "\n").encode("utf-8"):
+        fail(f"site-kit.version: missing or stale (expected {KIT_VERSION}); re-run sync.sh")
+    for source in sorted((KIT_ROOT / "dist" / "fonts").glob("*.woff2")):
+        font = site / "fonts" / source.name
+        if not font.is_file():
+            fail(f"fonts/{source.name} missing (family sites self-host fonts)")
+        elif font.read_bytes() != source.read_bytes():
+            fail(f"fonts/{source.name}: differs from dist; re-run sync.sh")
 
     # 3. i18n completeness: every data-i18n key resolves in zh AND en
     m = re.search(
