@@ -22,13 +22,23 @@
     },
     {
       "repo": "turlamai/publy",
-      "ref": "5a2550d0c3978bcf2efe4c9bc1ddda19ce44dff9",
+      "ref": "d3bcd6ce1459670625b7ba781bbbe3c2fbb9176c",
       "dir": "docs"
     },
     {
       "repo": "turlamai/threadly",
       "ref": "2cfc5bb33daff8087ba73a238f760c5524033a66",
       "dir": "site"
+    },
+    {
+      "repo": "turlamai/loom",
+      "ref": "992d8d76b63e9ebf3abb5ae1c14b9159cc82366d",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/postly",
+      "ref": "38a7bccc6b44dd8ad4b2c3801c5730e1198d1405",
+      "dir": "docs"
     }
   ]
 }
