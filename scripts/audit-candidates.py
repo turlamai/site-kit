@@ -37,7 +37,7 @@ for entry in MANIFEST["sites"]:
                 raise RuntimeError("Candidate SHA mismatch")
             site = checkout / directory
             row["static_exit"] = run(sys.executable, str(ROOT / "check-site.py"), str(site), name)
-            row["browser_exit"] = run("node", str(ROOT / "scripts/browser-smoke.mjs"), str(site), str(out))
+            row["browser_exit"] = run("node", str(ROOT / "scripts/browser-smoke.mjs"), str(site), str(out), *entry.get("theme_pages", []))
         except (OSError, subprocess.CalledProcessError, RuntimeError) as exc:
             row["error"] = str(exc)
     print(json.dumps(row), flush=True)

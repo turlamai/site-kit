@@ -5,7 +5,7 @@ import { readFile, stat, mkdir, writeFile } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import assert from "node:assert/strict";
 
-const [siteArg, outArg = "browser-evidence"] = process.argv.slice(2);
+const [siteArg, outArg = "browser-evidence", ...themePages] = process.argv.slice(2);
 if (!siteArg) throw new Error("Usage: node scripts/browser-smoke.mjs SITE_DIR OUTPUT_DIR");
 const root = resolve(siteArg), output = resolve(outArg);
 await mkdir(output, { recursive: true });
@@ -29,6 +29,36 @@ await new Promise((resolve, reject) => {
   server.listen(0, "127.0.0.1", resolve);
 });
 const base = "http://127.0.0.1:" + server.address().port;
+async function checkTheme(page, scheme) {
+  const button = page.locator(".kit-theme-toggle");
+  assert.equal(await button.count(), 1, "one family theme button required");
+  assert.ok(await button.isVisible(), "theme button missing or hidden");
+  const style = await button.evaluate(el => {
+    const rect = el.getBoundingClientRect(), css = getComputedStyle(el);
+    const icon = name => {
+      const svg = el.querySelector(name);
+      if (!svg) return null;
+      const r = svg.getBoundingClientRect();
+      return { visible: r.width > 0 && r.height > 0 && getComputedStyle(svg).visibility !== "hidden",
+        width: Math.round(r.width), height: Math.round(r.height), viewBox: svg.getAttribute("viewBox") };
+    };
+    return { width: Math.round(rect.width), height: Math.round(rect.height),
+      radius: css.borderTopLeftRadius, pressed: el.getAttribute("aria-pressed"),
+      sun: icon(".kit-icon-sun"), moon: icon(".kit-icon-moon") };
+  });
+  assert.equal(style.width, 34, "family theme control width");
+  assert.equal(style.height, 34, "family theme control height");
+  assert.equal(style.radius, "9px", "family theme control corner radius");
+  assert.equal(style.pressed, String(scheme === "dark"), "theme aria-pressed");
+  assert.equal(style.sun?.visible, scheme === "light", "sun visibility");
+  assert.equal(style.moon?.visible, scheme === "dark", "moon visibility");
+  const visible = scheme === "light" ? style.sun : style.moon;
+  assert.equal(visible.width, 17, "theme icon width");
+  assert.equal(visible.height, 17, "theme icon height");
+  assert.equal(visible.viewBox, "0 0 20 20", "family SVG viewBox");
+  return style;
+}
+
 const reports = [];
 let browser;
 try {
@@ -76,10 +106,11 @@ try {
           assert.equal(await page.locator("html").getAttribute("data-theme"), scheme);
           // Use real controls, not injected state. Avoid any product/checkout CTA.
           const theme = page.locator(".kit-theme-toggle").first();
-          assert.ok(await theme.isVisible(), "theme toggle missing or hidden");
+          result.themeBefore = await checkTheme(page, scheme);
           await theme.click({ timeout: 3000 });
           const nextTheme = scheme === "light" ? "dark" : "light";
           assert.equal(await page.locator("html").getAttribute("data-theme"), nextTheme);
+          result.themeAfter = await checkTheme(page, nextTheme);
           const nextLang = locale.startsWith("zh") ? "en" : "zh";
           const menu = page.locator(".kit-lang-btn").first();
           assert.ok(await menu.isVisible(), "language menu missing or hidden");
@@ -90,6 +121,25 @@ try {
           await page.reload({ waitUntil: "load", timeout: 15000 });
           assert.equal(await page.locator("html").getAttribute("data-theme"), nextTheme);
           assert.equal(await page.locator("html").getAttribute("lang"), expectedLang);
+          await checkTheme(page, nextTheme);
+          // Additional static pages share the homepage's stored theme. Exercise
+          // keyboard activation and actual icon state without touching any CTA.
+          result.themePages = [];
+          let expectedTheme = nextTheme;
+          for (const subpage of themePages) {
+            assert.match(subpage, /^[a-z0-9-]+\.html$/);
+            await page.goto(base + "/" + subpage, { waitUntil: "load", timeout: 15000 });
+            assert.equal(await page.locator("html").getAttribute("data-theme"), expectedTheme, subpage + " stored theme");
+            const before = await checkTheme(page, expectedTheme);
+            const control = page.locator(".kit-theme-toggle");
+            await control.focus();
+            await page.keyboard.press("Enter");
+            expectedTheme = expectedTheme === "light" ? "dark" : "light";
+            assert.equal(await page.locator("html").getAttribute("data-theme"), expectedTheme, subpage + " keyboard toggle");
+            const after = await checkTheme(page, expectedTheme);
+            await page.screenshot({ path: resolve(output, id + "-" + subpage + ".png"), animations: "disabled" });
+            result.themePages.push({ page: subpage, before, after });
+          }
           assert.deepEqual(result.missingLocalAssets, [], "missing local resources");
           assert.deepEqual(result.errors, [], "uncaught JavaScript errors");
           result.ok = true;
