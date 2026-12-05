@@ -39,6 +39,66 @@
       "repo": "turlamai/postly",
       "ref": "38a7bccc6b44dd8ad4b2c3801c5730e1198d1405",
       "dir": "docs"
+    },
+    {
+      "repo": "turlamai/taskly",
+      "ref": "f2b3a772658405dc7b5efec38e45452353c4752d",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/fulcrum",
+      "ref": "3505a27ca8938394db02eb9abe294420107c4926",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/booklight",
+      "ref": "7114649eb17c02c0fd4145ea00e844f676bc2337",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/podlens",
+      "ref": "7f4c42fd192c4688440291c1d41ad75d825cc968",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/hackdigest",
+      "ref": "d23f7117df06408196e894430f01c4912950807a",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/termpilot",
+      "ref": "128955a90100cb710dffc1c44533f813d91f1b5f",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/flashpilot",
+      "ref": "b2d2608e809ff5e25191ba271e33fa086a9cdaa4",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/gptp-studio",
+      "ref": "8f02df523dd70c3f1b8cfa17284e01f53ad3c514",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/bitsmith",
+      "ref": "fb357e907e4f48b80baa9dd6d2f99d6ad857b60f",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/rivet",
+      "ref": "80189eed6f5963f92a819c3ca901ba2f336091d6",
+      "dir": "docs"
+    },
+    {
+      "repo": "turlamai/permit",
+      "ref": "a2c29dde245f99cd44875787246d694b5072556b",
+      "dir": "site"
+    },
+    {
+      "repo": "turlamai/syncpilot",
+      "ref": "3bf16838fd21542bb3822d4a080d4c181b696650",
+      "dir": "site"
     }
   ]
 }
