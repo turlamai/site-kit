@@ -1,0 +1,14 @@
+name: Kit contract checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  asset-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n sync.sh
+      - run: python3 -m unittest discover -s tests -v

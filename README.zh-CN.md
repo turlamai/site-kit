@@ -1,6 +1,6 @@
 # site-kit
 
-`jrtx.site` 产品家族所有站点的单一真源:一套设计系统、一个 i18n 引擎、一个下载解析器——让家族看起来是一个成熟的商业产品,而不是二十多个手搓页面。
+`jrtx.site` 产品家族所有站点的单一真源:一套设计系统、一个 i18n 引擎、一个下载解析器——让独立产品共享可靠的基础设施，同时保留各自的价值表达与品牌。
 
 [English](README.md)
 
@@ -45,8 +45,12 @@ family.json    全家族站点清单:仓库、URL、类型、有无安装包
 
 ## 版本
 
-`VERSION` 是 kit 版本。`sync.sh` 打版本戳;`check-site.py` 对过期戳报错;`drift-check.yml` 对线上漂移开 issue。
+`VERSION` 是 kit 版本。`sync.sh` 打版本戳;`check-site.py` 逐字节检查带戳 CSS/JS、版本标记以及全部发行字体;`drift-check.yml` 对线上漂移开 issue。
 
 ## 许可
 
 [MIT](LICENSE)
+ 
+## 产品主页模式
+
+参见[产品主页 / Product landing pages](docs/LANDING-PAGES.md)。按产品受众选择布局，复用可选的 `kit-story`、`kit-showcase`、`kit-facts` 组件；产品实际能力、文案与证据仍由各仓负责。

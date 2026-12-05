@@ -54,59 +54,74 @@ def main():
     if "dataset.theme" not in html and "localStorage.getItem" not in html:
         warn("index.html: no theme pre-paint script found (flash risk)")
 
-    # 2. kit assets present, linked, version current
+    # 2. Verify the exact distribution, not just a claimed version stamp.
+    stamp = (
+        f"/* site-kit v{KIT_VERSION} — generated from github.com/turlamai/site-kit; "
+        "do not edit per-site. */\n"
+    ).encode("utf-8")
     for asset in ("family.css", "family.js"):
         p = site / asset
         if not p.is_file():
             fail(f"{asset} missing from site dir")
             continue
-        head = p.read_text(encoding="utf-8", errors="ignore")[:220]
-        if f"site-kit v{KIT_VERSION}" not in head:
-            fail(f"{asset}: stale or unstamped (expected site-kit v{KIT_VERSION}); re-run sync.sh")
+        expected = stamp + (KIT_ROOT / "dist" / asset).read_bytes()
+        if p.read_bytes() != expected:
+            fail(f"{asset}: differs from site-kit v{KIT_VERSION}; re-run sync.sh")
         if asset not in html:
             fail(f"index.html does not reference {asset}")
-    fonts = site / "fonts"
-    for font in ("newsreader-latin-var.woff2", "inter-latin-var.woff2"):
-        if not (fonts / font).is_file():
-            fail(f"fonts/{font} missing (family sites self-host fonts)")
+    marker = site / "site-kit.version"
+    if not marker.is_file() or marker.read_bytes() != (KIT_VERSION + "\n").encode("utf-8"):
+        fail(f"site-kit.version: missing or stale (expected {KIT_VERSION}); re-run sync.sh")
+    for source in sorted((KIT_ROOT / "dist" / "fonts").glob("*.woff2")):
+        font = site / "fonts" / source.name
+        if not font.is_file():
+            fail(f"fonts/{source.name} missing (family sites self-host fonts)")
+        elif font.read_bytes() != source.read_bytes():
+            fail(f"fonts/{source.name}: differs from dist; re-run sync.sh")
 
-    # 3. i18n completeness: every data-i18n key resolves in zh AND en
-    m = re.search(
-        r'<script type="application/json" id="kit-i18n">(.*?)</script>',
-        html, re.S)
-    if not m:
-        fail("index.html: missing <script id=\"kit-i18n\"> dictionary")
-    else:
+    # 3. Each document owns its own dictionary. family.js reads the
+    # dictionary from the current document, never from the site's index.
+    def check_dictionary(page, source):
+        name = page.relative_to(site).as_posix()
+        keys = set(re.findall(r'data-i18n(?:-key|-placeholder)?="([^"]+)"', source))
+        blocks = re.findall(
+            r'<script type="application/json" id="kit-i18n">(.*?)</script>',
+            source, re.S)
+        if not blocks:
+            if page == index or keys:
+                fail(f'{name}: missing <script id="kit-i18n"> dictionary')
+            return
+        if len(blocks) != 1:
+            fail(f"{name}: expected exactly one kit-i18n dictionary")
+            return
         try:
-            dicts = json.loads(m.group(1))
+            dicts = json.loads(blocks[0])
         except json.JSONDecodeError as e:
-            fail(f"kit-i18n JSON invalid: {e}")
-            dicts = None
-        if dicts:
-            for lang in ("zh", "en"):
-                if lang not in dicts:
-                    fail(f"kit-i18n: '{lang}' dictionary missing")
-            keys = set(re.findall(r'data-i18n(?:-key)?="([^"]+)"', html))
-            # multi-page sites (generated digests, manuals) carry keys on
-            # their other pages — scan every html file that runs on the kit
-            # engine. Pages with their own legacy engines (manual.html,
-            # guide.html) own their dictionaries and are skipped.
-            for extra_page in site.rglob("*.html"):
-                if extra_page != index:
-                    ph = extra_page.read_text(encoding="utf-8", errors="ignore")
-                    if "family.js" in ph:
-                        keys |= set(re.findall(
-                            r'data-i18n(?:-key)?="([^"]+)"', ph))
+            fail(f"{name}: kit-i18n JSON invalid: {e}")
+            return
+        if not isinstance(dicts, dict):
+            fail(f"{name}: kit-i18n must be an object")
+            return
+        for lang in ("zh", "en"):
+            d = dicts.get(lang)
+            if not isinstance(d, dict):
+                fail(f"{name}: kit-i18n '{lang}' dictionary missing or invalid")
+                continue
             for key in sorted(keys):
-                for lang in ("zh", "en"):
-                    d = dicts.get(lang) or {}
-                    if key not in d:
-                        fail(f"i18n[{lang}] missing key: {key}")
-            for lang in ("zh", "en"):
-                d = dicts.get(lang) or {}
-                for key in d:
-                    if key not in keys:
-                        warn(f"i18n[{lang}] key unused in markup: {key}")
+                if key not in d or not isinstance(d[key], str):
+                    fail(f"{name}: i18n[{lang}] missing or invalid key: {key}")
+            for key in sorted(d):
+                if key not in keys:
+                    warn(f"{name}: i18n[{lang}] key unused in markup: {key}")
+
+    check_dictionary(index, html)
+    for page in sorted(site.rglob("*.html")):
+        if page == index:
+            continue
+        source = page.read_text(encoding="utf-8", errors="ignore")
+        # Pages with their own non-kit engine are outside this contract.
+        if re.search(r'<script\b[^>]*\bsrc="[^"]*family\.js(?:\?[^"]*)?"', source):
+            check_dictionary(page, source)
 
     # 4. download contract
     if re.search(r'id="kit-download"', html):

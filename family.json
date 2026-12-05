@@ -135,6 +135,24 @@
       "kind": "product",
       "installer": false,
       "kit": false
+    },
+    {
+      "repo": "turlamai/bitsmith",
+      "url": "https://bitsmith.jrtx.site",
+      "kind": "product",
+      "installer": false
+    },
+    {
+      "repo": "turlamai/loom",
+      "url": "https://loom.jrtx.site",
+      "kind": "framework",
+      "installer": false
+    },
+    {
+      "repo": "turlamai/postly",
+      "url": "https://postly.jrtx.site",
+      "kind": "product",
+      "installer": false
     }
   ]
 }
