@@ -167,27 +167,39 @@
             apply();
             var wrap = document.querySelector('.kit-lang');
             if (wrap) {
+                var btn = wrap.querySelector('.kit-lang-btn');
+                function setOpen(open, restoreFocus) {
+                    wrap.classList.toggle('kit-open', open);
+                    if (btn) {
+                        btn.setAttribute('aria-expanded', String(open));
+                        if (!open && restoreFocus) btn.focus();
+                    }
+                }
                 wrap.querySelectorAll('[data-kit-lang]').forEach(function (b) {
                     b.addEventListener('click', function () {
                         setLang(b.dataset.kitLang);
-                        wrap.classList.remove('kit-open');
-                        if (b.closest('.kit-lang-btn')) return;
-                        var btn = wrap.querySelector('.kit-lang-btn');
-                        if (btn) btn.setAttribute('aria-expanded', 'false');
+                        setOpen(false, !b.closest('.kit-lang-btn'));
                     });
                 });
-                var btn = wrap.querySelector('.kit-lang-btn');
                 if (btn) {
                     btn.addEventListener('click', function (e) {
                         e.stopPropagation();
-                        var open = wrap.classList.toggle('kit-open');
-                        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                        setOpen(!wrap.classList.contains('kit-open'), false);
                     });
                 }
+                wrap.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && wrap.classList.contains('kit-open')) {
+                        e.preventDefault();
+                        setOpen(false, true);
+                    }
+                });
+                wrap.addEventListener('focusout', function (e) {
+                    if (!wrap.contains(e.relatedTarget)) setOpen(false, false);
+                });
+                document.addEventListener('click', function (e) {
+                    if (!wrap.contains(e.target)) setOpen(false, false);
+                });
             }
-            document.addEventListener('click', function (e) {
-                if (wrap && !wrap.contains(e.target)) wrap.classList.remove('kit-open');
-            });
             if (typeof navigator !== 'undefined' && 'languagechange' in window) {
                 window.addEventListener('languagechange', function () {
                     if (!storageGet(LANG_KEY)) { lang = detect(); apply(); Download.refreshLabels(); }
