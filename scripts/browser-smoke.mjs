@@ -122,6 +122,19 @@ try {
           assert.equal(await page.locator("html").getAttribute("data-theme"), nextTheme);
           assert.equal(await page.locator("html").getAttribute("lang"), expectedLang);
           await checkTheme(page, nextTheme);
+          // Verify keyboard and accessible disclosure state on each actual site.
+          await menu.focus();
+          await page.keyboard.press("Enter");
+          assert.equal(await menu.getAttribute("aria-expanded"), "true", "keyboard opens language menu");
+          await page.keyboard.press("Tab");
+          assert.ok(await page.locator(".kit-lang-menu").evaluate(el => el.contains(document.activeElement)),
+            "Tab reaches a visible language choice");
+          await page.keyboard.press("Escape");
+          assert.equal(await menu.getAttribute("aria-expanded"), "false", "Escape closes language menu");
+          assert.ok(await menu.evaluate(el => el === document.activeElement), "Escape returns focus");
+          await menu.click();
+          await page.locator("h1").click();
+          assert.equal(await menu.getAttribute("aria-expanded"), "false", "outside click resets expanded state");
           // Additional static pages share the homepage's stored theme. Exercise
           // keyboard activation and actual icon state without touching any CTA.
           result.themePages = [];

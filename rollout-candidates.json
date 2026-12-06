@@ -2,7 +2,7 @@
   "sites": [
     {
       "repo": "turlamai/turlamai.github.io",
-      "ref": "d65feac7b1f2b508175bd26079e7fd1004044ec0",
+      "ref": "5ece857e8287fa14853760b1c9c5b0458f604967",
       "dir": "."
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "repo": "turlamai/publy",
-      "ref": "eda525237ae3ce46a8b35c8584d41f3d3870100c",
+      "ref": "30dcf5e8dd14c4b06ef623cdb494f8352542f453",
       "dir": "docs",
       "theme_pages": [
         "hosted.html",
