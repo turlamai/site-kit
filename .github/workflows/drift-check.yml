@@ -1,11 +1,18 @@
 name: Family drift check
 
-# Weekly audit: every family site must serve byte-identical kit assets.
-# Drift means a site was hand-edited or fell behind — open an issue.
+# Verify the exact deployed distribution, including version stamps and fonts.
 on:
   schedule:
     - cron: "17 3 * * 1"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/**'
+      - 'VERSION'
+      - 'family.json'
+      - 'scripts/audit-deployed.py'
+      - '.github/workflows/drift-check.yml'
 
 permissions:
   issues: write
@@ -13,97 +20,13 @@ permissions:
 
 jobs:
   drift:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Compare deployed kit assets with dist/
+        with:
+          persist-credentials: false
+      - name: Compare deployed assets with exact kit distribution
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          import hashlib, json, pathlib, subprocess, urllib.error, urllib.request
-
-          kit = pathlib.Path(".")
-          version = (kit / "VERSION").read_text().strip()
-          sites = json.loads((kit / "family.json").read_text())["sites"]
-
-          def sha(b):
-              return hashlib.sha256(b).hexdigest()
-
-          # Local reference: dist files minus the injected stamp line.
-          def local(name):
-              raw = (kit / "dist" / name).read_bytes()
-              return sha(raw)
-
-          drift = []
-          blocked = []
-          for s in sites:
-              # Sites flagged "kit": false serve their own assets (portal
-              # subpages, hand-built content sites) — no kit contract.
-              if s.get("kit") is False:
-                  continue
-              base = s["url"].rstrip("/")
-              for name in ("family.css", "family.js"):
-                  url = base + "/" + name
-                  try:
-                      request = urllib.request.Request(url, headers={
-                          # Cloudflare in front of jrtx.site 403s the default
-                          # Python-urllib UA (issue #6): identify as a browser.
-                          "User-Agent": "Mozilla/5.0 (compatible; site-kit-drift-check)"
-                      })
-                      remote = urllib.request.urlopen(request, timeout=30).read()
-                  except Exception as e:
-                      if isinstance(e, urllib.error.HTTPError) and e.code in (403, 429):
-                          # Edge blocking is not kit drift; report but don't alarm.
-                          blocked.append(f"{s['repo']} {url}: blocked by edge (HTTP {e.code})")
-                      else:
-                          drift.append(f"{s['repo']} {url}: unreachable ({e})")
-                      continue
-                  # Strip the sync.sh stamp line before comparing.
-                  text = remote.decode("utf-8", errors="ignore")
-                  text = text.replace(
-                      f"/* site-kit v{version} — generated from github.com/turlamai/site-kit; do not edit per-site. */\n",
-                      "", 1)
-                  # Older stamps may linger; strip any leading site-kit stamp line.
-                  lines = text.split("\n")
-                  if lines and lines[0].startswith("/* site-kit v"):
-                      text = "\n".join(lines[1:])
-                  if sha(text.encode()) != local(name):
-                      drift.append(f"{s['repo']} {url}: differs from dist/{name}")
-
-          if not drift:
-              print("All family sites match site-kit v" + version)
-              for b in blocked:
-                  print("blocked (not drift): " + b)
-              raise SystemExit(0)
-
-          body = ("Drift detected against site-kit v" + version + ":\n\n"
-                  + "\n".join("- " + d for d in drift)
-                  + "\n\nFix: re-run `site-kit/sync.sh <repo>` in each listed repo, "
-                    "commit and push; the Pages deploy will follow.")
-          subprocess.run(
-              ["gh", "issue", "list", "--state", "open", "--label", "site-kit-drift",
-               "--json", "number"],
-              check=True, capture_output=True)
-          existing = subprocess.run(
-              ["gh", "issue", "list", "--state", "open", "--label", "site-kit-drift",
-               "--json", "number"], capture_output=True, text=True)
-          # The label must exist before an issue can carry it; create it on
-          # demand so a missing label never fails the whole check.
-          subprocess.run(
-              ["gh", "label", "create", "site-kit-drift",
-               "--color", "D93F0B",
-               "--description", "Deployed family site kit assets diverge from site-kit dist",
-               "--force"],
-              check=False, capture_output=True)
-          if existing.stdout.strip() and json.loads(existing.stdout):
-              num = json.loads(existing.stdout)[0]["number"]
-              subprocess.run(["gh", "issue", "comment", str(num), "--body", body], check=True)
-          else:
-              subprocess.run(
-                  ["gh", "issue", "create", "--title",
-                   "Family sites drift from site-kit v" + version,
-                   "--body", body, "--label", "site-kit-drift"],
-                  check=True)
-          raise SystemExit(0)
-          PY
+        run: python3 scripts/audit-deployed.py
