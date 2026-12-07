@@ -6,6 +6,8 @@ Usage: check-site.py <site-dir> [repo-name]
 Fails (exit 1) on contract violations; warns on softer issues.
 """
 import json
+from collections import Counter
+from html.parser import HTMLParser
 import pathlib
 import re
 import sys
@@ -25,6 +27,37 @@ def warn(msg):
     WARNS.append(msg)
 
 
+class DocumentStructure(HTMLParser):
+    """Inspect source tags, before the browser silently repairs invalid nesting."""
+    def __init__(self):
+        super().__init__()
+        self.starts = Counter()
+        self.ends = Counter()
+        self.doctypes = 0
+
+    def handle_decl(self, decl):
+        if decl.lower().startswith("doctype "):
+            self.doctypes += 1
+
+    def handle_starttag(self, tag, attrs):
+        self.starts[tag] += 1
+
+    def handle_endtag(self, tag):
+        self.ends[tag] += 1
+
+
+def check_document_structure(source):
+    parser = DocumentStructure()
+    parser.feed(source)
+    parser.close()
+    if parser.doctypes != 1:
+        fail(f"index.html: expected one doctype; found {parser.doctypes}")
+    for tag in ("html", "head", "body"):
+        if parser.starts[tag] != 1 or parser.ends[tag] != 1:
+            fail(f"index.html: expected one complete {tag}; found "
+                 f"{parser.starts[tag]} opening and {parser.ends[tag]} closing tags")
+
+
 def main():
     if len(sys.argv) < 2:
         print("usage: check-site.py <site-dir> [repo-name]", file=sys.stderr)
@@ -37,6 +70,8 @@ def main():
         report()
         return 1
     html = index.read_text(encoding="utf-8")
+
+    check_document_structure(html)
 
     # 1. kit wiring
     m = re.search(r'<html[^>]*data-kit-id="([^"]+)"', html)

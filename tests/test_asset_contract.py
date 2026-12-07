@@ -20,7 +20,7 @@ class AssetContractTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.site = pathlib.Path(self.tmp.name)
         (self.site / "index.html").write_text(
-            '<html data-kit-id="fixture" lang="en"><head>'
+            '<!DOCTYPE html><html data-kit-id="fixture" lang="en"><head>'
             '<link rel="stylesheet" href="family.css">'
             '<script src="family.js" defer></script></head><body>'
             '<h1 data-i18n="title">Example</h1>'
@@ -40,6 +40,34 @@ class AssetContractTests(unittest.TestCase):
         )
 
     def test_exact_assets_pass(self):
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_missing_doctype_fails(self):
+        path = self.site / "index.html"
+        source = path.read_text(encoding="utf-8")
+        path.write_text(source.replace("<!DOCTYPE html>", "", 1), encoding="utf-8")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("expected one doctype; found 0", result.stdout)
+
+    def test_concatenated_legacy_shell_fails(self):
+        path = self.site / "index.html"
+        source = path.read_text(encoding="utf-8")
+        legacy = '<html><head></head><body><nav>Legacy</nav>'
+        path.write_text(source.replace("<!DOCTYPE html>", "<!DOCTYPE html>" + legacy, 1),
+                        encoding="utf-8")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("expected one complete html; found 2 opening", result.stdout)
+        self.assertIn("expected one complete head; found 2 opening", result.stdout)
+        self.assertIn("expected one complete body; found 2 opening", result.stdout)
+
+    def test_tag_text_in_comments_and_scripts_is_inert(self):
+        path = self.site / "index.html"
+        source = path.read_text(encoding="utf-8")
+        inert = '<!-- <html><head><body> --><script>const markup = "<html><body>";</script>'
+        path.write_text(source.replace("</body>", inert + "</body>", 1), encoding="utf-8")
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
