@@ -40,6 +40,24 @@ const metrics = page => page.evaluate(() => ({
   width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
   scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)
 }));
+// Capture the compositor surface rather than a Playwright viewport clip.
+// On zoomed Chromium the latter can silently capture only the top-left quarter.
+async function capture(ctx, page, file, view) {
+  const session = await ctx.newCDPSession(page);
+  try {
+    const shot = await session.send("Page.captureScreenshot", {
+      format: "png", fromSurface: true, captureBeyondViewport: false
+    });
+    const bytes = Buffer.from(shot.data, "base64");
+    assert.equal(bytes.toString("hex", 0, 8), "89504e470d0a1a0a");
+    const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20);
+    assert.ok(Math.abs(width - view.width * view.dpr) <= 4 &&
+              Math.abs(height - view.height * view.dpr) <= 4,
+              "screenshot must cover full physical viewport: " + width + "x" + height);
+    await writeFile(file, bytes);
+    return { width, height };
+  } finally { await session.detach(); }
+}
 try {
   for (const locale of ["zh-CN", "en-US"]) {
     for (const colorScheme of ["light", "dark"]) {
@@ -70,7 +88,7 @@ try {
         assert.equal(await page.locator("html").getAttribute("data-theme"), colorScheme);
         row.before = await metrics(page);
         assert.ok(row.before.width >= 1000, "desktop window too small for zoom test");
-        await page.screenshot({ path: resolve(output, id + "-100.png"), animations:"disabled" });
+        row.capture100 = await capture(ctx, page, resolve(output, id + "-100.png"), row.before);
         row.zoom = await worker.evaluate(async url => {
           const tabs = await chrome.tabs.query({});
           const tab = tabs.find(t => t.url === url);
@@ -82,7 +100,7 @@ try {
         await page.waitForFunction(before => Math.abs(devicePixelRatio / before.dpr - 2) < 0.05 &&
           Math.abs(innerWidth * 2 - before.width) <= 4, row.before, { timeout: 10000 });
         row.after = await metrics(page);
-        await page.screenshot({ path: resolve(output, id + "-200.png"), animations:"disabled" });
+        row.capture200 = await capture(ctx, page, resolve(output, id + "-200.png"), row.after);
         assert.ok(row.after.scrollWidth <= row.after.width + 2, "horizontal page overflow at 200%");
         assert.ok(await page.locator("h1").isVisible(), "heading visible at 200%");
         assert.ok(await page.locator("main").isVisible(), "main visible at 200%");
