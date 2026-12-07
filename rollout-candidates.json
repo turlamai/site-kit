@@ -22,7 +22,7 @@
     },
     {
       "repo": "turlamai/publy",
-      "ref": "30dcf5e8dd14c4b06ef623cdb494f8352542f453",
+      "ref": "a43ebf1aa57b33dbfd8ef65d298d90db1e22c422",
       "dir": "docs",
       "theme_pages": [
         "hosted.html",
@@ -46,22 +46,22 @@
     },
     {
       "repo": "turlamai/postly",
-      "ref": "402cb1ba39091d35dcc0df8b5a17131439e3da3f",
+      "ref": "18e09db9fe76f0ed76dcdc3c1a7d3b2840649fc4",
       "dir": "docs"
     },
     {
       "repo": "turlamai/taskly",
-      "ref": "83eb7b16388a8620302137503217ca8b7729cb1a",
+      "ref": "0a56198c81b2c8cfa42d778e1a34943479acfec7",
       "dir": "site"
     },
     {
       "repo": "turlamai/fulcrum",
-      "ref": "15635e2db7ee0c2670c198bb8788c9f89a2b07da",
+      "ref": "8f6ede8f9f29946c33b1ebf1bbea71106e59ec87",
       "dir": "site"
     },
     {
       "repo": "turlamai/booklight",
-      "ref": "581e51b80653609b201f8d897945d4e1ea85dbbe",
+      "ref": "bfaab66886d13c6acd3ef8a54dcdc71704761f4d",
       "dir": "site"
     },
     {
