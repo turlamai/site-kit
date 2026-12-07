@@ -42,20 +42,35 @@ const metrics = page => page.evaluate(() => ({
 }));
 // Capture the compositor surface rather than a Playwright viewport clip.
 // On zoomed Chromium the latter can silently capture only the top-left quarter.
-async function capture(ctx, page, file, view) {
+// Wait for the native window and compositor to agree. Chromium can report
+// a transient innerHeight during startup; a stale measurement must not
+// invalidate a complete capture or let a clipped image pass.
+async function capture(ctx, page, file) {
   const session = await ctx.newCDPSession(page);
+  const observations = [];
   try {
-    const shot = await session.send("Page.captureScreenshot", {
-      format: "png", fromSurface: true, captureBeyondViewport: false
-    });
-    const bytes = Buffer.from(shot.data, "base64");
-    assert.equal(bytes.toString("hex", 0, 8), "89504e470d0a1a0a");
-    const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20);
-    assert.ok(Math.abs(width - view.width * view.dpr) <= 4 &&
-              Math.abs(height - view.height * view.dpr) <= 4,
-              "screenshot must cover full physical viewport: " + width + "x" + height);
-    await writeFile(file, bytes);
-    return { width, height };
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const before = await metrics(page);
+      const shot = await session.send("Page.captureScreenshot", {
+        format: "png", fromSurface: true, captureBeyondViewport: false
+      });
+      const after = await metrics(page);
+      const bytes = Buffer.from(shot.data, "base64");
+      assert.equal(bytes.toString("hex", 0, 8), "89504e470d0a1a0a");
+      const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20);
+      const stable = before.width === after.width && before.height === after.height &&
+                     before.dpr === after.dpr;
+      const complete = Math.abs(width - after.width * after.dpr) <= 4 &&
+                       Math.abs(height - after.height * after.dpr) <= 4;
+      observations.push({ before, after, width, height, stable, complete });
+      if (stable && complete) {
+        await writeFile(file, bytes);
+        return { width, height, view: after, attempts: attempt + 1 };
+      }
+      await page.waitForTimeout(100);
+    }
+    throw new Error("Full physical viewport capture did not stabilize: " +
+                    JSON.stringify(observations));
   } finally { await session.detach(); }
 }
 try {
@@ -86,9 +101,9 @@ try {
         await page.evaluate(() => document.fonts.ready);
         assert.equal(await page.locator("html").getAttribute("lang"), locale === "zh-CN" ? "zh-CN" : "en");
         assert.equal(await page.locator("html").getAttribute("data-theme"), colorScheme);
-        row.before = await metrics(page);
+        row.capture100 = await capture(ctx, page, resolve(output, id + "-100.png"));
+        row.before = row.capture100.view;
         assert.ok(row.before.width >= 1000, "desktop window too small for zoom test");
-        row.capture100 = await capture(ctx, page, resolve(output, id + "-100.png"), row.before);
         row.zoom = await worker.evaluate(async url => {
           const tabs = await chrome.tabs.query({});
           const tab = tabs.find(t => t.url === url);
@@ -99,8 +114,14 @@ try {
         assert.equal(row.zoom, 2, "browser must report actual 200% tab zoom");
         await page.waitForFunction(before => Math.abs(devicePixelRatio / before.dpr - 2) < 0.05 &&
           Math.abs(innerWidth * 2 - before.width) <= 4, row.before, { timeout: 10000 });
-        row.after = await metrics(page);
-        row.capture200 = await capture(ctx, page, resolve(output, id + "-200.png"), row.after);
+        row.capture200 = await capture(ctx, page, resolve(output, id + "-200.png"));
+        row.after = row.capture200.view;
+        assert.ok(Math.abs(row.after.dpr / row.before.dpr - 2) < 0.05 &&
+                  Math.abs(row.after.width * 2 - row.before.width) <= 4,
+                  "captured viewport must still reflect actual 200% tab zoom");
+        assert.ok(Math.abs(row.capture200.width - row.capture100.width) <= 4 &&
+                  Math.abs(row.capture200.height - row.capture100.height) <= 4,
+                  "100% and 200% captures must cover the same physical window");
         assert.ok(row.after.scrollWidth <= row.after.width + 2, "horizontal page overflow at 200%");
         assert.ok(await page.locator("h1").isVisible(), "heading visible at 200%");
         assert.ok(await page.locator("main").isVisible(), "main visible at 200%");
