@@ -22,7 +22,7 @@
     },
     {
       "repo": "turlamai/publy",
-      "ref": "b8f8328f1f4380eaa7c759e7f50148182da0f75f",
+      "ref": "8110d39229b9a15760dadc19da8e425ed1cdd97f",
       "dir": "docs",
       "theme_pages": [
         "hosted.html",
@@ -36,7 +36,7 @@
     },
     {
       "repo": "turlamai/threadly",
-      "ref": "eb1db5efe691a4420944951f6321c38eacd52ec4",
+      "ref": "cf5ccf15476384ad5a1d24d0e5f2ac3a6aaf28e1",
       "dir": "site"
     },
     {
